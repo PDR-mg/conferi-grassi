@@ -1,0 +1,61 @@
+{% extends "app/base.html" %}
+{% load formatos %}
+{% block titulo %}Ocorrências{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <h1>Ocorrências</h1>
+    <p class="sub">Todas as ocorrências, da mais recente para a mais antiga.</p>
+  </div>
+  <a class="btn" href="{% url 'ocorrencia_nova' %}">＋ Nova ocorrência</a>
+</div>
+
+<form class="painel filtros" method="get">
+  <label><span>De</span><input type="date" name="de" value="{{ filtro.de }}"></label>
+  <label><span>Até</span><input type="date" name="ate" value="{{ filtro.ate }}"></label>
+  <label class="largo"><span>Produto (correto ou lançado)</span>
+    <select name="produto">
+      <option value="">Todos</option>
+      {% for p in produtos %}<option value="{{ p.pk }}" {% if filtro.produto == p.pk|stringformat:'s' %}selected{% endif %}>{{ p.codigo }} · {{ p.nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="acoes-filtro">
+    <button class="btn secundario" type="submit">Filtrar</button>
+    {% if filtro.de or filtro.ate or filtro.produto %}<a class="link" href="{% url 'ocorrencias' %}">Limpar</a>{% endif %}
+  </div>
+</form>
+
+<p class="resumo-linha">
+  <strong>{{ resumo.qtd }}</strong> ocorrência{{ resumo.qtd|pluralize }} · custo (soma real):
+  <strong class="valor {{ resumo.total|sinal }}">{{ resumo.total|brl }}</strong>
+</p>
+
+<div class="painel sem-padding">
+  <table class="tabela cartoes">
+    <thead><tr><th>Data e hora</th><th>Correto</th><th>Lançado</th><th class="num">Qtd.</th><th class="num">Diferença</th><th>Operador</th><th>Observação</th></tr></thead>
+    <tbody>
+    {% for o in pagina %}
+      <tr>
+        <td data-rotulo="Data e hora">{{ o.data_hora|date:"d/m/Y H:i" }}</td>
+        <td data-rotulo="Correto">{{ o.produto_correto.codigo }} · {{ o.produto_correto.nome }}</td>
+        <td data-rotulo="Lançado">{{ o.produto_errado.codigo }} · {{ o.produto_errado.nome }}</td>
+        <td data-rotulo="Qtd." class="num">{{ o.quantidade|qtd }}</td>
+        <td data-rotulo="Diferença" class="num valor {{ o.diferenca|sinal }}">{{ o.diferenca|brl }}</td>
+        <td data-rotulo="Operador">{{ o.usuario.nome }}</td>
+        <td data-rotulo="Observação">{{ o.observacao|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="vazio">Nenhuma ocorrência no período.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="paginacao" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="link" href="?{{ query_filtros }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="link" href="?{{ query_filtros }}&pagina={{ pagina.next_page_number }}">Próxima →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

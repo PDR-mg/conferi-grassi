@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+database/sqlite/*.sqlite3
+public/uploads/*
+!public/uploads/.gitkeep
+staticfiles/
+.env
+.claude/

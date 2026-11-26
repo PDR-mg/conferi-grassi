@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Alface-crespa">
+  <rect width="400" height="400" rx="24" fill="#E9F6EC"/>
+  <path d="M200 70 C300 110 300 240 200 280 C100 240 100 110 200 70 Z" fill="#7BC657"/><path d="M200 90 L200 265" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+  <text x="200" y="335" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#0B1F33">Alface-crespa</text>
+  <text x="200" y="370" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5C6B80">cód. 3010 · verdura</text>
+</svg>

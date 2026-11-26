@@ -1,0 +1,72 @@
+{% extends "app/base.html" %}
+{% load formatos %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <h1>Produtos</h1>
+    <p class="sub">{{ totais.total }} cadastrados · {{ totais.ativos }} ativos. Inativos não aparecem no registro de ocorrência.</p>
+  </div>
+  <a class="btn" href="{% url 'produto_novo' %}">＋ Novo produto</a>
+</div>
+
+<form class="painel filtros" method="get" role="search">
+  <label class="largo"><span>Buscar</span>
+    <input type="search" name="q" value="{{ filtro.q }}" placeholder="Nome ou código" data-filtro-tabela="#tabela-produtos">
+  </label>
+  <label><span>Categoria</span>
+    <select name="categoria">
+      <option value="">Todas</option>
+      {% for valor, rotulo in categorias %}
+        <option value="{{ valor }}" {% if filtro.categoria == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label><span>Status</span>
+    <select name="status">
+      <option value="">Todos</option>
+      <option value="ativo" {% if filtro.status == 'ativo' %}selected{% endif %}>Ativos</option>
+      <option value="inativo" {% if filtro.status == 'inativo' %}selected{% endif %}>Inativos</option>
+    </select>
+  </label>
+  <div class="acoes-filtro">
+    <button class="btn secundario" type="submit">Filtrar</button>
+    {% if filtro.q or filtro.categoria or filtro.status %}<a class="link" href="{% url 'produtos' %}">Limpar</a>{% endif %}
+  </div>
+</form>
+
+<div class="painel sem-padding">
+  <table class="tabela cartoes" id="tabela-produtos">
+    <thead>
+      <tr><th>Imagem</th><th>Código</th><th>Nome</th><th>Categoria</th><th class="num">Preço</th><th>Status</th><th><span class="sr">Ações</span></th></tr>
+    </thead>
+    <tbody>
+    {% for p in produtos %}
+      <tr class="{% if not p.ativo %}inativo{% endif %}" data-busca="{{ p.codigo }} {{ p.nome|lower }}">
+        <td data-rotulo="Imagem">
+          {% if p.imagem %}<img class="miniatura" src="{{ p.imagem|imagem_url }}" alt="{{ p.nome }}" loading="lazy" width="56" height="56">
+          {% else %}<span class="miniatura vazia" aria-hidden="true">?</span>{% endif %}
+        </td>
+        <td data-rotulo="Código"><strong>{{ p.codigo }}</strong></td>
+        <td data-rotulo="Nome">{{ p.nome }}</td>
+        <td data-rotulo="Categoria"><span class="etiqueta {{ p.categoria }}">{{ p.get_categoria_display }}</span></td>
+        <td data-rotulo="Preço" class="num">{{ p.preco|brl }}</td>
+        <td data-rotulo="Status"><span class="status {{ p.status }}">{{ p.get_status_display }}</span></td>
+        <td class="acoes">
+          <a class="link" href="{% url 'produto_editar' p.pk %}">Editar</a>
+          <form method="post" action="{% url 'produto_status' p.pk %}"
+                data-confirmar="{% if p.ativo %}Inativar {{ p.nome }}? Ele deixa de aparecer no registro de ocorrência.{% else %}Reativar {{ p.nome }}?{% endif %}">
+            {% csrf_token %}
+            <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+            <button class="link {% if p.ativo %}perigo{% endif %}" type="submit">{% if p.ativo %}Inativar{% else %}Ativar{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="vazio">Nenhum produto encontrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="vazio" data-sem-resultado hidden>Nenhum produto corresponde à busca.</p>
+</div>
+{% endblock %}

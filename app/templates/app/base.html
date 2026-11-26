@@ -1,0 +1,64 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14462F">
+  <title>{% block titulo %}Conferi+ Grassi{% endblock %} · Conferi+ Grassi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232E7D4F'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23fff' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+</head>
+<body class="{% block corpo_classe %}{% endblock %}">
+{% block pagina %}
+<div class="app">
+  <header class="lateral" id="lateral">
+    <div class="lateral-topo">
+      <a class="logo" href="{% url 'inicio' %}">
+        <span class="logo-icone" aria-hidden="true">✓</span>
+        <span>Conferi<span class="mais">+</span> Grassi</span>
+      </a>
+      <button class="menu-botao" type="button" aria-controls="menu" aria-expanded="false" data-menu>
+        <span class="sr">Abrir menu</span><span class="menu-barras" aria-hidden="true"></span>
+      </button>
+    </div>
+    {% with url=request.resolver_match.url_name %}
+    <nav id="menu" class="menu" aria-label="Menu principal">
+      {% if user.eh_gestor %}
+        <a href="{% url 'dashboard' %}" class="{% if url == 'dashboard' %}ativo{% endif %}">
+          <span class="ic" aria-hidden="true">▦</span> Dashboard</a>
+      {% endif %}
+      <a href="{% url 'ocorrencia_nova' %}" class="{% if url == 'ocorrencia_nova' %}ativo{% endif %}">
+        <span class="ic" aria-hidden="true">＋</span> Nova ocorrência</a>
+      {% if user.eh_gestor %}
+        <a href="{% url 'ocorrencias' %}" class="{% if url == 'ocorrencias' %}ativo{% endif %}">
+          <span class="ic" aria-hidden="true">≡</span> Ocorrências</a>
+      {% endif %}
+      <a href="{% url 'produtos' %}" class="{% if url == 'produtos' or url == 'produto_novo' or url == 'produto_editar' %}ativo{% endif %}">
+        <span class="ic" aria-hidden="true">◍</span> Produtos</a>
+      <div class="quem">
+        <strong>{{ user.nome }}</strong>
+        <span>{{ user.get_perfil_display }}</span>
+        <form method="post" action="{% url 'sair' %}">{% csrf_token %}
+          <button type="submit" class="link claro">Sair</button>
+        </form>
+      </div>
+    </nav>
+    {% endwith %}
+  </header>
+
+  <main class="conteudo" id="conteudo">
+    {% if messages %}
+      <div class="avisos" role="status">
+        {% for m in messages %}
+          <p class="aviso {{ m.tags }}" data-some>{{ m }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

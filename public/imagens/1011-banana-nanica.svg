@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Banana-nanica">
+  <rect width="400" height="400" rx="24" fill="#FFF4E0"/>
+  <path d="M70 150 Q200 300 330 150 Q200 235 70 150 Z" fill="#F5D76E" stroke="#F5D76E" stroke-width="26" stroke-linejoin="round"/>
+  <text x="200" y="335" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#0B1F33">Banana-nanica</text>
+  <text x="200" y="370" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5C6B80">cód. 1011 · fruta</text>
+</svg>

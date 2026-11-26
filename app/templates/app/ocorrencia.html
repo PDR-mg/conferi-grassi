@@ -1,0 +1,77 @@
+{% extends "app/base.html" %}
+{% load formatos %}
+{% block titulo %}Nova ocorrência{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <h1>Nova ocorrência</h1>
+    <p class="sub">Registre quando o código passado no caixa não era o do produto. Data, hora e operador são preenchidos pelo sistema.</p>
+  </div>
+</div>
+
+<form method="post" class="painel formulario" id="form-ocorrencia" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}<p class="aviso erro" role="alert">Não foi possível registrar. Confira os campos destacados.</p>{% endif %}
+
+  <div class="comparacao">
+    {% for campo in form %}{% if campo.name == 'produto_correto' or campo.name == 'produto_errado' %}
+    <div class="lado {% if campo.name == 'produto_correto' %}certo{% else %}errado{% endif %}{% if campo.errors %} com-erro{% endif %}">
+      <label for="{{ campo.id_for_label }}"><span>{{ campo.label }}</span></label>
+      <select name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" required data-produto>
+        <option value="">Selecione…</option>
+        {% for p in produtos %}
+          <option value="{{ p.pk }}" data-preco="{{ p.preco|preco_input }}" data-img="{{ p.imagem|imagem_url }}"
+                  data-nome="{{ p.nome }}" {% if campo.value|stringformat:'s' == p.pk|stringformat:'s' %}selected{% endif %}>
+            {{ p.codigo }} · {{ p.nome }} · {{ p.preco|brl }}</option>
+        {% endfor %}
+      </select>
+      {% for e in campo.errors %}<small class="erro-campo" role="alert">{{ e }}</small>{% endfor %}
+      <figure class="cartao-produto" data-cartao>
+        <img alt="" hidden>
+        <figcaption><strong data-nome>—</strong><span data-preco></span></figcaption>
+      </figure>
+    </div>
+    {% endif %}{% endfor %}
+    <span class="versus" aria-hidden="true">×</span>
+  </div>
+
+  <div class="linha">
+    {% include "app/_campo.html" with campo=form.quantidade %}
+    {% include "app/_campo.html" with campo=form.observacao classe="largo" %}
+  </div>
+
+  <div class="resultado" data-resultado aria-live="polite">
+    <span class="nota">Diferença de custo</span>
+    <strong data-valor>R$ 0,00</strong>
+    <span class="nota" data-explicacao>Escolha os dois produtos e a quantidade.</span>
+  </div>
+
+  <div class="botoes">
+    <button class="btn secundario" type="reset">Limpar</button>
+    <button class="btn" type="submit">Registrar ocorrência</button>
+  </div>
+</form>
+
+<section class="painel">
+  <h2>Suas últimas ocorrências</h2>
+  {% if recentes %}
+  <table class="tabela cartoes">
+    <thead><tr><th>Data e hora</th><th>Correto</th><th>Lançado</th><th class="num">Qtd.</th><th class="num">Diferença</th><th>Observação</th></tr></thead>
+    <tbody>
+    {% for o in recentes %}
+      <tr>
+        <td data-rotulo="Data e hora">{{ o.data_hora|date:"d/m/Y H:i" }}</td>
+        <td data-rotulo="Correto">{{ o.produto_correto.codigo }} · {{ o.produto_correto.nome }}</td>
+        <td data-rotulo="Lançado">{{ o.produto_errado.codigo }} · {{ o.produto_errado.nome }}</td>
+        <td data-rotulo="Qtd." class="num">{{ o.quantidade|qtd }}</td>
+        <td data-rotulo="Diferença" class="num valor {{ o.diferenca|sinal }}">{{ o.diferenca|brl }}</td>
+        <td data-rotulo="Observação">{{ o.observacao|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="vazio">Você ainda não registrou ocorrências.</p>
+  {% endif %}
+</section>
+{% endblock %}

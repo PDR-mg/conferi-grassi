@@ -1,0 +1,5 @@
+<label class="{{ classe|default:'' }}{% if campo.errors %} com-erro{% endif %}" for="{{ campo.id_for_label }}">
+  <span>{{ campo.label }}{% if not campo.field.required %} <em class="nota">(opcional)</em>{% endif %}</span>
+  {{ campo }}
+  {% for e in campo.errors %}<small class="erro-campo" role="alert">{{ e }}</small>{% endfor %}
+</label>

@@ -1,0 +1,38 @@
+{% extends "app/base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block corpo_classe %}tela-login{% endblock %}
+{% block pagina %}
+<main class="login">
+  <section class="login-cartao">
+    <div class="logo escuro">
+      <span class="logo-icone" aria-hidden="true">✓</span>
+      <span>Conferi<span class="mais">+</span> Grassi</span>
+    </div>
+    <p class="sub centro">Registro de erros de código no caixa · Hortifruti</p>
+
+    {% if messages %}{% for m in messages %}<p class="aviso {{ m.tags }}">{{ m }}</p>{% endfor %}{% endif %}
+    {% if form.non_field_errors %}
+      <p class="aviso erro" role="alert">{{ form.non_field_errors.0 }}</p>
+    {% endif %}
+
+    <form method="post" class="formulario" novalidate>
+      {% csrf_token %}
+      <label>
+        <span>{{ form.usuario.label }}</span>
+        {{ form.usuario }}
+        {% for e in form.usuario.errors %}<small class="erro-campo">{{ e }}</small>{% endfor %}
+      </label>
+      <label>
+        <span>{{ form.senha.label }}</span>
+        <span class="senha-campo">
+          {{ form.senha }}
+          <button type="button" class="link" data-mostrar-senha aria-label="Mostrar senha">Mostrar</button>
+        </span>
+        {% for e in form.senha.errors %}<small class="erro-campo">{{ e }}</small>{% endfor %}
+      </label>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <p class="nota centro">Não há cadastro de usuário. Use o acesso fornecido pela gerência.</p>
+  </section>
+</main>
+{% endblock %}

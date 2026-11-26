@@ -1,0 +1,180 @@
+{
+  "produtos": [
+    {
+      "codigo": "1010",
+      "nome": "Banana-prata",
+      "categoria": "fruta",
+      "preco": 7.49,
+      "imagem": "imagens/1010-banana-prata.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1011",
+      "nome": "Banana-nanica",
+      "categoria": "fruta",
+      "preco": 5.99,
+      "imagem": "imagens/1011-banana-nanica.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1020",
+      "nome": "Maçã Gala",
+      "categoria": "fruta",
+      "preco": 9.9,
+      "imagem": "imagens/1020-maca-gala.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1021",
+      "nome": "Maçã Fuji",
+      "categoria": "fruta",
+      "preco": 11.9,
+      "imagem": "imagens/1021-maca-fuji.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1030",
+      "nome": "Laranja-pera",
+      "categoria": "fruta",
+      "preco": 4.99,
+      "imagem": "imagens/1030-laranja-pera.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1031",
+      "nome": "Laranja-lima",
+      "categoria": "fruta",
+      "preco": 6.49,
+      "imagem": "imagens/1031-laranja-lima.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1040",
+      "nome": "Mamão papaia",
+      "categoria": "fruta",
+      "preco": 10.0,
+      "imagem": "imagens/1040-mamao-papaia.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1041",
+      "nome": "Mamão formosa",
+      "categoria": "fruta",
+      "preco": 6.0,
+      "imagem": "imagens/1041-mamao-formosa.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1050",
+      "nome": "Limão-taiti",
+      "categoria": "fruta",
+      "preco": 5.49,
+      "imagem": "imagens/1050-limao-taiti.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "1051",
+      "nome": "Limão-siciliano",
+      "categoria": "fruta",
+      "preco": 12.9,
+      "imagem": "imagens/1051-limao-siciliano.svg",
+      "status": "inativo"
+    },
+    {
+      "codigo": "2010",
+      "nome": "Tomate italiano",
+      "categoria": "legume",
+      "preco": 8.99,
+      "imagem": "imagens/2010-tomate-italiano.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "2011",
+      "nome": "Tomate Carmem",
+      "categoria": "legume",
+      "preco": 6.99,
+      "imagem": "imagens/2011-tomate-carmem.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "2020",
+      "nome": "Batata-inglesa",
+      "categoria": "legume",
+      "preco": 5.49,
+      "imagem": "imagens/2020-batata-inglesa.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "2021",
+      "nome": "Batata-doce",
+      "categoria": "legume",
+      "preco": 4.79,
+      "imagem": "imagens/2021-batata-doce.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "2030",
+      "nome": "Cebola branca",
+      "categoria": "legume",
+      "preco": 4.99,
+      "imagem": "imagens/2030-cebola-branca.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "2031",
+      "nome": "Cebola roxa",
+      "categoria": "legume",
+      "preco": 7.99,
+      "imagem": "imagens/2031-cebola-roxa.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "3010",
+      "nome": "Alface-crespa",
+      "categoria": "verdura",
+      "preco": 3.99,
+      "imagem": "imagens/3010-alface-crespa.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "3011",
+      "nome": "Alface-americana",
+      "categoria": "verdura",
+      "preco": 5.49,
+      "imagem": "imagens/3011-alface-americana.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "3020",
+      "nome": "Couve-manteiga",
+      "categoria": "verdura",
+      "preco": 3.49,
+      "imagem": "imagens/3020-couve-manteiga.svg",
+      "status": "ativo"
+    },
+    {
+      "codigo": "3021",
+      "nome": "Espinafre",
+      "categoria": "verdura",
+      "preco": 4.99,
+      "imagem": "imagens/3021-espinafre.svg",
+      "status": "ativo"
+    }
+  ],
+  "usuarios": [
+    {
+      "nome": "Operadora de Caixa (teste)",
+      "email": "operador@grassi.test",
+      "perfil": "operador",
+      "senha": "Caixa@123",
+      "senha_hash_bcrypt": "$2y$10$EEvbvl0V0CscSf3cnqVRx.ujn4xqoTBhDgnIsZ2OVTFTtc.ZCrCR2"
+    },
+    {
+      "nome": "Gestor (teste)",
+      "email": "gestor@grassi.test",
+      "perfil": "gestor",
+      "senha": "Gestor@123",
+      "senha_hash_bcrypt": "$2y$10$JdqyvOnyHo4.zsfcO87dT.Jrpe1zj/aa56Sn9SsOmfAg5ASo/hgv6"
+    }
+  ]
+}

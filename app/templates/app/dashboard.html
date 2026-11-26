@@ -1,0 +1,121 @@
+{% extends "app/base.html" %}
+{% load formatos %}
+{% block titulo %}Dashboard{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="sub">Onde treinar a equipe: os produtos que mais são trocados no caixa e quanto isso custa.</p>
+  </div>
+  <form class="periodo" method="get">
+    <label><span class="sr">De</span><input type="date" name="de" value="{{ filtro.de }}" aria-label="De"></label>
+    <span aria-hidden="true">até</span>
+    <label><span class="sr">Até</span><input type="date" name="ate" value="{{ filtro.ate }}" aria-label="Até"></label>
+    <button class="btn secundario" type="submit">Aplicar</button>
+    {% if filtro.de or filtro.ate %}<a class="link" href="{% url 'dashboard' %}">Tudo</a>{% endif %}
+  </form>
+</div>
+
+<section class="indicadores">
+  <article class="indicador destaque">
+    <span class="nota">Custo total (soma real)</span>
+    <strong class="valor {{ totais.soma_real|sinal }}">{{ totais.soma_real|brl }}</strong>
+    <small>Efeito no caixa: perdas e cobranças a mais se compensam.</small>
+  </article>
+  <article class="indicador">
+    <span class="nota">Tamanho total do erro (em módulo)</span>
+    <strong>{{ totais.soma_modulo|brl }}</strong>
+    <small>Soma sem sinal: todo erro conta.</small>
+  </article>
+  <article class="indicador">
+    <span class="nota">Ocorrências</span>
+    <strong>{{ totais.quantidade }}</strong>
+    <small>Perda {{ totais.perdas|brl }} · cliente pagou a mais {{ totais.a_mais|brl }}</small>
+  </article>
+</section>
+
+<div class="grade-2">
+  <section class="painel">
+    <h2>Top 5 produtos mais confundidos</h2>
+    <p class="nota">Contado no banco pelo produto correto: o que a operadora não reconheceu.</p>
+    {% if ranking %}
+    <ol class="ranking">
+      {% for r in ranking %}
+      <li>
+        <span class="posicao">{{ forloop.counter }}º</span>
+        {% if r.produto_correto__imagem %}<img src="{{ r.produto_correto__imagem|imagem_url }}" alt="" width="44" height="44">{% endif %}
+        <div class="ranking-info">
+          <div class="ranking-topo">
+            <strong>{{ r.produto_correto__nome }}</strong>
+            <span>{{ r.vezes }}× · <span class="valor {{ r.custo|sinal }}">{{ r.custo|brl }}</span></span>
+          </div>
+          <div class="barra" role="presentation"><span style="--largura: {{ r.largura }}%"></span></div>
+          <small class="nota">cód. {{ r.produto_correto__codigo }}</small>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+      <p class="vazio">Sem ocorrências no período.</p>
+    {% endif %}
+  </section>
+
+  <section class="painel">
+    <h2>Pares mais trocados</h2>
+    <p class="nota">Produto correto × produto lançado.</p>
+    {% if pares %}
+    <table class="tabela compacta">
+      <thead><tr><th>Par</th><th class="num">Vezes</th><th class="num">Custo</th></tr></thead>
+      <tbody>
+      {% for p in pares %}
+        <tr>
+          <td>{{ p.produto_correto__nome }} <span class="nota">×</span> {{ p.produto_errado__nome }}</td>
+          <td class="num">{{ p.vezes }}</td>
+          <td class="num valor {{ p.custo|sinal }}">{{ p.custo|brl }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="vazio">Sem ocorrências no período.</p>
+    {% endif %}
+
+    {% if serie %}
+    <h2 class="espaco">Ocorrências por dia</h2>
+    <div class="grafico" role="img" aria-label="Ocorrências por dia">
+      {% for s in serie %}
+        <div class="coluna" title="{{ s.dia|date:'d/m' }}: {{ s.vezes }}">
+          <span class="coluna-valor">{{ s.vezes }}</span>
+          <span class="coluna-barra" style="--altura: {{ s.altura }}%"></span>
+          <span class="coluna-rotulo">{{ s.dia|date:"d/m" }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="painel">
+  <div class="cabecalho">
+    <h2>Últimas ocorrências</h2>
+    <a class="link" href="{% url 'ocorrencias' %}">Ver todas →</a>
+  </div>
+  <table class="tabela cartoes">
+    <thead><tr><th>Data e hora</th><th>Correto</th><th>Lançado</th><th class="num">Qtd.</th><th class="num">Diferença</th><th>Operador</th></tr></thead>
+    <tbody>
+    {% for o in ultimas %}
+      <tr>
+        <td data-rotulo="Data e hora">{{ o.data_hora|date:"d/m/Y H:i" }}</td>
+        <td data-rotulo="Correto">{{ o.produto_correto.nome }}</td>
+        <td data-rotulo="Lançado">{{ o.produto_errado.nome }}</td>
+        <td data-rotulo="Qtd." class="num">{{ o.quantidade|qtd }}</td>
+        <td data-rotulo="Diferença" class="num valor {{ o.diferenca|sinal }}">{{ o.diferenca|brl }}</td>
+        <td data-rotulo="Operador">{{ o.usuario.nome }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vazio">Nenhuma ocorrência.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Batata-inglesa">
+  <rect width="400" height="400" rx="24" fill="#FDECEA"/>
+  <ellipse cx="200" cy="175" rx="125" ry="82" fill="#D9B77E"/>
+  <text x="200" y="335" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#0B1F33">Batata-inglesa</text>
+  <text x="200" y="370" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5C6B80">cód. 2020 · legume</text>
+</svg>

@@ -1,0 +1,46 @@
+{% extends "app/base.html" %}
+{% load formatos %}
+{% block titulo %}{% if produto %}Editar produto{% else %}Novo produto{% endif %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <h1>{% if produto %}Editar produto {{ produto.codigo }}{% else %}Novo produto{% endif %}</h1>
+    <p class="sub">Código único e preço maior que zero. Para tirar um produto de uso, inative em vez de apagar.</p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="painel formulario" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}<p class="aviso erro" role="alert">Corrija os campos destacados.</p>{% endif %}
+  {% for e in form.non_field_errors %}<p class="aviso erro">{{ e }}</p>{% endfor %}
+
+  <div class="form-produto">
+    <div class="campos">
+      <div class="linha">
+        {% include "app/_campo.html" with campo=form.codigo %}
+        {% include "app/_campo.html" with campo=form.nome classe="largo" %}
+      </div>
+      <div class="linha">
+        {% include "app/_campo.html" with campo=form.categoria %}
+        {% include "app/_campo.html" with campo=form.preco %}
+        {% include "app/_campo.html" with campo=form.status %}
+      </div>
+      <label class="{% if form.imagem.errors %}com-erro{% endif %}">
+        <span>{{ form.imagem.label }}</span>
+        <input type="file" name="imagem" id="id_imagem" accept="image/png,image/jpeg,image/webp" data-previa="#previa-imagem">
+        {% for e in form.imagem.errors %}<small class="erro-campo">{{ e }}</small>{% endfor %}
+        {% if produto.imagem %}<small class="nota">Deixe em branco para manter a imagem atual.</small>{% endif %}
+      </label>
+    </div>
+    <figure class="previa">
+      <img id="previa-imagem" src="{% if produto.imagem %}{{ produto.imagem|imagem_url }}{% endif %}" alt="Prévia da imagem" {% if not produto.imagem %}hidden{% endif %}>
+      <figcaption class="nota">Prévia da imagem</figcaption>
+    </figure>
+  </div>
+
+  <div class="botoes">
+    <a class="btn secundario" href="{% url 'produtos' %}">Cancelar</a>
+    <button class="btn" type="submit">Salvar</button>
+  </div>
+</form>
+{% endblock %}
