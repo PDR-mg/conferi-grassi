@@ -576,7 +576,7 @@ Deve aparecer `Create model Usuario`, `Create model Produto`, `Create model Ocor
 
 ```python
 import json
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -585,14 +585,14 @@ from django.utils import timezone
 
 from app.models import Ocorrencia, Produto, Usuario
 
-EXEMPLOS = [  # correto, lançado, quantidade, data e hora
-    ("1040", "1041", "3", "2026-12-02 15:10"), ("1040", "1041", "2", "2026-12-02 15:40"),
-    ("1040", "1041", "4", "2026-12-02 16:05"), ("1040", "1031", "1", "2026-12-02 16:20"),
-    ("1021", "1020", "4", "2026-12-02 15:25"), ("1021", "1020", "2", "2026-12-02 16:45"),
-    ("1021", "1020", "3", "2026-12-03 08:15"), ("2010", "2011", "5", "2026-12-02 15:55"),
-    ("2010", "2011", "2", "2026-12-03 08:40"), ("1010", "1011", "6", "2026-12-02 16:30"),
-    ("1011", "1010", "2", "2026-12-03 09:05"), ("2031", "2030", "2", "2026-12-03 08:55"),
-    ("3011", "3010", "3", "2026-12-03 09:20"),
+EXEMPLOS = [  # correto, lançado, quantidade, dias atrás (2 = anteontem, 1 = ontem), hora
+    ("1040", "1041", "3", 2, "15:10"), ("1040", "1041", "2", 2, "15:40"),
+    ("1040", "1041", "4", 2, "16:05"), ("1040", "1031", "1", 2, "16:20"),
+    ("1021", "1020", "4", 2, "15:25"), ("1021", "1020", "2", 2, "16:45"),
+    ("1021", "1020", "3", 1, "08:15"), ("2010", "2011", "5", 2, "15:55"),
+    ("2010", "2011", "2", 1, "08:40"), ("1010", "1011", "6", 2, "16:30"),
+    ("1011", "1010", "2", 1, "09:05"), ("2031", "2030", "2", 1, "08:55"),
+    ("3011", "3010", "3", 1, "09:20"),
 ]
 
 
@@ -622,12 +622,14 @@ class Command(BaseCommand):
 
         if opcoes["exemplos"] and not Ocorrencia.objects.exists():
             operador = Usuario.objects.get(username="caixa01")
-            for correto, errado, qtd, quando in EXEMPLOS:
+            hoje = timezone.localdate()
+            for correto, errado, qtd, dias_atras, hora in EXEMPLOS:
                 o = Ocorrencia.objects.create(
                     produto_correto=Produto.objects.get(codigo=correto),
                     produto_errado=Produto.objects.get(codigo=errado),
                     quantidade=Decimal(qtd), usuario=operador)
-                data = timezone.make_aware(datetime.strptime(quando, "%Y-%m-%d %H:%M"))
+                dia = hoje - timedelta(days=dias_atras)
+                data = timezone.make_aware(datetime.combine(dia, time.fromisoformat(hora)))
                 Ocorrencia.objects.filter(pk=o.pk).update(data_hora=data)
 
         self.stdout.write(self.style.SUCCESS("Kit carregado!"))
@@ -641,6 +643,8 @@ py manage.py carregar_kit --exemplos
 
 Resultado: 20 produtos, os usuários `caixa01` e `gestor01` e 13 ocorrências de exemplo.
 Sem `--exemplos`, carrega só produtos e usuários.
+
+As ocorrências de exemplo ficam com data de **anteontem e ontem** (contadas a partir do dia em que você roda o comando). Assim, uma ocorrência que você registrar hoje aparece **no topo** da lista, como deve ser.
 
 ### 6.4 Conferir o banco
 

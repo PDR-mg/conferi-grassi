@@ -8,6 +8,7 @@ from decimal import Decimal
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from app.calculo import calcular_diferenca, ler_quantidade
 from app.models import Ocorrencia, Produto, Usuario
@@ -246,3 +247,22 @@ class DashboardTest(Base):
         self.assertEqual(primeiro["vezes"], 4)
         self.assertLessEqual(len(r.context["ranking"]), 5)
         self.assertContains(r, "R$ 88,01")
+
+    def test_exemplos_no_passado_e_nova_ocorrencia_no_topo(self):
+        call_command("carregar_kit", exemplos=True, verbosity=0, stdout=io.StringIO())
+        agora = timezone.now()
+        self.assertFalse(Ocorrencia.objects.filter(data_hora__gt=agora).exists())
+        self.entrar(OPERADOR)
+        self.client.post(reverse("ocorrencia_nova"), {
+            "produto_correto": Produto.objects.get(codigo="2031").pk,
+            "produto_errado": Produto.objects.get(codigo="2030").pk,
+            "quantidade": "7",
+        })
+        nova = Ocorrencia.objects.get(quantidade=Decimal("7"))
+        r = self.client.get(reverse("ocorrencia_nova"))
+        self.assertEqual(r.context["recentes"][0], nova)
+        self.client.post(reverse("sair"))
+        self.entrar(GESTOR)
+        r = self.client.get(reverse("ocorrencias"))
+        self.assertEqual(r.context["pagina"][0], nova)
+

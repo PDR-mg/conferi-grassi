@@ -5,7 +5,7 @@ Uso:
     py manage.py carregar_kit --exemplos   # + 13 ocorrências de exemplo para o dashboard
 """
 import json
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -23,21 +23,23 @@ ACESSOS = [
     ("gestor01", "gestor01", "gestor", "Gestor 01"),
 ]
 
-# (correto, lançado, quantidade, data e hora) — mesmos casos do gabarito.
+# (correto, lançado, quantidade, dias atrás, hora) — mesmos casos do gabarito.
+# As datas contam a partir de hoje (2 = anteontem, 1 = ontem), sempre no passado:
+# assim uma ocorrência registrada agora aparece no topo da lista.
 EXEMPLOS = [
-    ("1040", "1041", "3", "2026-12-02 15:10"),
-    ("1040", "1041", "2", "2026-12-02 15:40"),
-    ("1040", "1041", "4", "2026-12-02 16:05"),
-    ("1040", "1031", "1", "2026-12-02 16:20"),
-    ("1021", "1020", "4", "2026-12-02 15:25"),
-    ("1021", "1020", "2", "2026-12-02 16:45"),
-    ("1021", "1020", "3", "2026-12-03 08:15"),
-    ("2010", "2011", "5", "2026-12-02 15:55"),
-    ("2010", "2011", "2", "2026-12-03 08:40"),
-    ("1010", "1011", "6", "2026-12-02 16:30"),
-    ("1011", "1010", "2", "2026-12-03 09:05"),
-    ("2031", "2030", "2", "2026-12-03 08:55"),
-    ("3011", "3010", "3", "2026-12-03 09:20"),
+    ("1040", "1041", "3", 2, "15:10"),
+    ("1040", "1041", "2", 2, "15:40"),
+    ("1040", "1041", "4", 2, "16:05"),
+    ("1040", "1031", "1", 2, "16:20"),
+    ("1021", "1020", "4", 2, "15:25"),
+    ("1021", "1020", "2", 2, "16:45"),
+    ("1021", "1020", "3", 1, "08:15"),
+    ("2010", "2011", "5", 2, "15:55"),
+    ("2010", "2011", "2", 1, "08:40"),
+    ("1010", "1011", "6", 2, "16:30"),
+    ("1011", "1010", "2", 1, "09:05"),
+    ("2031", "2030", "2", 1, "08:55"),
+    ("3011", "3010", "3", 1, "09:20"),
 ]
 
 
@@ -86,14 +88,16 @@ class Command(BaseCommand):
         operador = Usuario.objects.get(login="caixa01")
         produtos = {p.codigo: p for p in Produto.objects.all()}
         tz = timezone.get_current_timezone()
-        for correto, errado, quantidade, quando in EXEMPLOS:
+        hoje = timezone.localdate()
+        for correto, errado, quantidade, dias_atras, hora in EXEMPLOS:
             o = Ocorrencia.objects.create(
                 produto_correto=produtos[correto],
                 produto_errado=produtos[errado],
                 quantidade=Decimal(quantidade),
                 usuario=operador,
             )
-            # auto_now_add preenche "agora"; para os exemplos, usamos a data do roteiro.
-            data = timezone.make_aware(datetime.strptime(quando, "%Y-%m-%d %H:%M"), tz)
+            # auto_now_add preenche "agora"; para os exemplos, usamos dias anteriores.
+            dia = hoje - timedelta(days=dias_atras)
+            data = timezone.make_aware(datetime.combine(dia, time.fromisoformat(hora)), tz)
             Ocorrencia.objects.filter(pk=o.pk).update(data_hora=data)
         self.stdout.write(self.style.SUCCESS(f"{len(EXEMPLOS)} ocorrências de exemplo inseridas."))
