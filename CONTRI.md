@@ -27,6 +27,8 @@ Stack: **Python + Django + SQLite + HTML + CSS + JavaScript**.
 16. [GitHub do zero](#16-github-do-zero)
 17. [Copiar e colar no VS Code](#17-copiar-e-colar-no-vs-code)
 18. [Pedido de mudança: campo observação](#18-pedido-de-mudança-campo-observação)
+19. [GitHub com uma conta criada para você (outro computador)](#19-github-com-uma-conta-criada-para-você-outro-computador)
+20. [Dúvidas frequentes](#20-dúvidas-frequentes)
 
 ---
 
@@ -2257,3 +2259,292 @@ git push
 ### 18.10 Como explicar no pitch
 
 "O cliente pediu uma observação opcional. Acrescentei o campo `observacao` no modelo com `blank=True` para ser opcional, criei a migração, coloquei o campo no formulário e a coluna na listagem. Testei com e sem observação, e o resto do sistema continuou funcionando."
+
+---
+
+## 19. GitHub com uma conta criada para você (outro computador)
+
+Use esta seção quando estiver em **um computador que não é seu** e com uma **conta do GitHub que outra pessoa criou para você**. Nesse caso você não tem acesso à sua conta principal, e o computador pode ter o login de **outra pessoa** salvo.
+
+O objetivo é que **todos os commits e o envio saiam na conta que te deram**, e não na conta de outra pessoa.
+
+### 19.1 O que pedir antes de começar
+
+Anote num papel:
+
+| Item | Exemplo |
+|---|---|
+| Usuário da conta | `aluno-grassi-07` |
+| Senha da conta | (a que te passaram) |
+| E-mail da conta | `aluno07@escola.com` |
+| Endereço do repositório, se já criaram um | `https://github.com/aluno-grassi-07/conferi-grassi` |
+
+Se não souberem o e-mail, siga a seção 19.3: dá para usar um e-mail especial do próprio GitHub.
+
+### 19.2 Entrar no site com a conta fornecida
+
+1. Abra o navegador. Se possível, use uma **janela anônima** (`Ctrl + Shift + N` no Chrome/Edge), assim não mistura com outra conta.
+2. Acesse https://github.com/login e entre com o usuário e a senha que te deram.
+3. Se pedir código de verificação, ele vai para o e-mail da conta. Peça a quem criou a conta.
+4. Clique na sua foto (canto superior direito) e confira se o **nome de usuário** é o que te deram.
+
+### 19.3 Descobrir o e-mail para os commits
+
+1. No site, clique na foto → **Settings** → no menu da esquerda, **Emails**.
+2. Use o e-mail que aparece ali **ou** o e-mail especial do GitHub, que aparece no texto da opção "Keep my email addresses private". Ele tem este formato:
+   ```
+   12345678+aluno-grassi-07@users.noreply.github.com
+   ```
+   Commits com esse e-mail também aparecem na conta, sem mostrar o e-mail real.
+
+### 19.4 Ver se o computador já tem login de outra pessoa
+
+No PowerShell:
+
+```powershell
+git credential-manager github list
+```
+
+- **Não mostrou nada:** ótimo, não tem login salvo. Vá para a 19.5.
+- **Mostrou o nome de outra conta:** tire esse login (troque `nome-que-apareceu` pelo nome mostrado):
+
+```powershell
+git credential-manager github logout nome-que-apareceu
+```
+
+Outro jeito de ver e apagar os logins salvos no Windows:
+
+```powershell
+cmdkey /list:git:https://github.com
+cmdkey /delete:git:https://github.com
+```
+
+Ou pela tela: menu Iniciar → **Gerenciador de Credenciais** → **Credenciais do Windows** → apague as que começam com `git:https://github.com`.
+
+> Se não tiver permissão para apagar, não tem problema: siga em frente e, na hora do login (19.8), escolha a conta certa.
+
+### 19.5 Configurar seu nome e e-mail SÓ neste projeto
+
+Em computador compartilhado, configure **dentro da pasta do projeto** (sem `--global`). Assim você não muda o Git de outras pessoas.
+
+```powershell
+cd C:\Users\Aluno\Desktop\conferi-na-mao
+git init -b main
+git config user.name "Seu Nome"
+git config user.email "e-mail-da-19.3"
+```
+
+Conferir (tem que aparecer **o seu** nome e e-mail):
+
+```powershell
+git config user.name
+git config user.email
+```
+
+> Se já tinha rodado `git init` antes, não tem problema rodar de novo: ele não apaga nada.
+
+### 19.6 Repositório: dois casos
+
+**Caso A: o repositório ainda não existe (você vai criar)**
+
+1. No site (logado na conta fornecida): https://github.com/new
+2. Nome `conferi-grassi`, **Public** ou **Private** (o que pedirem), e **sem** README, sem .gitignore e sem licença.
+3. **Create repository** → copie o endereço terminado em `.git`.
+
+**Caso B: já criaram o repositório para você**
+
+Abra o endereço no navegador e veja se ele está **vazio** (mostra a página "Quick setup").
+
+- **Está vazio:** use o endereço normalmente na 19.7.
+- **Já tem arquivos** (README, por exemplo): é mais fácil **baixar primeiro** e trabalhar dentro dele. Faça isso **antes** de criar o projeto Django:
+
+```powershell
+cd C:\Users\Aluno\Desktop
+git clone https://github.com/USUARIO/REPOSITORIO.git conferi-na-mao
+cd conferi-na-mao
+git config user.name "Seu Nome"
+git config user.email "e-mail-da-19.3"
+```
+
+Depois siga a seção 5 normalmente **dentro dessa pasta**: criar o `.venv`, o `django-admin startproject config .` e o resto. O `README.md` que já veio você só edita (seção 15). Nesse caso **pule** o `git remote add` da 19.7, porque o `clone` já fez essa ligação.
+
+### 19.7 Primeiro commit e ligação com o GitHub
+
+```powershell
+git add .
+git status
+```
+
+Confira que **não** aparecem `.venv/` nem `db.sqlite3` (precisa do `.gitignore` da seção 10.1).
+
+```powershell
+git commit -m "chore: estrutura do projeto Django"
+git remote add origin https://github.com/USUARIO/REPOSITORIO.git
+git remote -v
+```
+
+O `git remote -v` tem que mostrar o endereço **da conta fornecida**.
+
+### 19.8 Primeiro envio (login)
+
+```powershell
+git push -u origin main
+```
+
+Abre a janela **"Connect to GitHub"**:
+
+1. Clique em **Sign in with your browser**.
+2. No navegador, **confira o nome da conta** que aparece. Se for de outra pessoa, clique em "Switch account"/"Use a different account" e entre com a conta fornecida.
+3. Clique no botão verde **Authorize**.
+4. Volte ao PowerShell: o envio termina sozinho.
+
+**Se o navegador não abrir ou o login pelo navegador for bloqueado**, use um **token** no lugar da senha:
+
+1. No site: foto → **Settings** → **Developer settings** (último item da esquerda) → **Personal access tokens** → **Tokens (classic)** → **Generate new token (classic)**.
+2. **Note:** `prova`. **Expiration:** 7 days. Marque a caixa **repo**.
+3. **Generate token** e copie o código (começa com `ghp_`). Ele só aparece **uma vez**.
+4. Na janela do Git, escolha **Token** e cole. Se a janela não aparecer e o terminal pedir **Username** e **Password**: no Username digite o usuário da conta e no Password **cole o token**. A senha normal **não funciona** aqui.
+
+### 19.9 Conferir que foi para a conta certa
+
+```powershell
+git credential-manager github list
+git log --oneline -3
+```
+
+- O primeiro comando tem que mostrar **a conta fornecida**.
+- No site, abra o repositório → **commits**: os commits aparecem com a foto e o nome da conta fornecida.
+- Se o commit aparece **sem foto** ou com nome cinza, o e-mail da 19.5 não é da conta. Corrija e os **próximos** commits saem certos:
+
+```powershell
+git config user.email "e-mail-certo"
+```
+
+### 19.10 No dia a dia (igual à seção 16.8)
+
+```powershell
+git add .
+git commit -m "feat: o que você fez"
+git push
+```
+
+### 19.11 Ao terminar (computador compartilhado)
+
+Para não deixar a sua conta salva para a próxima pessoa:
+
+```powershell
+git credential-manager github logout USUARIO-DA-CONTA
+```
+
+E saia da conta no navegador (foto → **Sign out**). Se criou token, apague em **Settings → Developer settings → Personal access tokens**.
+
+> Só faça isso **depois** do último `git push`, e confira no site que está tudo lá.
+
+### 19.12 Erros comuns com conta fornecida
+
+| Mensagem | Causa | O que fazer |
+|---|---|---|
+| `Permission to USUARIO/REPO.git denied to outra-pessoa` ou `403` | O computador usou o login de outra pessoa | 19.4 (logout) e `git push` de novo |
+| `Repository not found` | Endereço errado, ou a conta logada não tem acesso | Confira com `git remote -v`; para trocar: `git remote set-url origin ENDERECO-CERTO` |
+| `Support for password authentication was removed` | Digitou a senha no lugar do token | Use o token da 19.8 |
+| `! [rejected] main -> main (fetch first)` | O repositório já tinha arquivos | `git pull --rebase origin main` e depois `git push` |
+| `CONFLICT (add/add): Merge conflict in README.md` | Os dois lados têm README | Abra o README, apague as linhas `<<<<<<<`, `=======` e `>>>>>>>`, deixe o texto certo, salve e rode `git add README.md` e `git rebase --continue` |
+| `fatal: not a git repository` | Está fora da pasta do projeto | `cd` para a pasta do projeto |
+
+---
+
+## 20. Dúvidas frequentes
+
+### 20.1 O que são `{% ... %}` e `{{ ... }}` nos arquivos HTML?
+
+São **comandos do Django** dentro do HTML. Eles são lidos **no servidor**, antes de a página ir para o navegador. O navegador nunca vê esses comandos, só o HTML que eles geram.
+
+| Forma | Para quê | Exemplo |
+|---|---|---|
+| `{% ... %}` | **Fazer** algo (comando) | `{% if %}`, `{% for %}`, `{% extends %}` |
+| `{{ ... }}` | **Mostrar** um valor | `{{ user.username }}` mostra `caixa01` |
+
+**`{% extends "base.html" %}`: "use a base.html como molde"**
+O topo, o menu e o CSS ficam só na `base.html`. Ela tem um espaço reservado, `{% block conteudo %}{% endblock %}`, e cada tela preenche esse espaço:
+
+```html
+{% extends "base.html" %}
+{% block conteudo %}
+  <h1>Produtos</h1>
+{% endblock %}
+```
+
+O `extends` precisa ser **a primeira linha** do arquivo.
+
+**`{% load static %}`: "ative o comando de arquivos estáticos"**
+Depois dele, `{% static 'css/estilo.css' %}` vira o endereço certo do arquivo (`/static/css/estilo.css`). Sem o `load static`, o `{% static %}` dá erro.
+
+**`{% if user.is_authenticated %} ... {% endif %}`: "só mostre se estiver logado"**
+É o `if` (se) da programação. Na tela de login ninguém entrou ainda, então o menu não aparece. O mesmo comando esconde o Dashboard do operador: `{% if user.eh_gestor %}`. Todo `{% if %}` precisa de `{% endif %}`, todo `{% for %}` de `{% endfor %}` e todo `{% block %}` de `{% endblock %}`.
+
+**`{% csrf_token %}`: "proteção do formulário"**
+Vai **dentro de todo `<form method="post">`**. O Django coloca ali um código secreto escondido e confere esse código quando o formulário volta. Isso impede que outro site envie formulários se passando por você (ataque CSRF). Sem ele aparece **"CSRF verification failed" (403)**. Formulário `method="get"`, como o de busca, não precisa.
+
+**Outros comandos que aparecem no projeto:**
+
+| Comando | O que faz |
+|---|---|
+| `{% for p in produtos %} ... {% endfor %}` | Repete o trecho para cada produto |
+| `{% empty %}` | Dentro do `for`: o que mostrar se a lista estiver vazia |
+| `{% url 'produtos' %}` | Gera o endereço pelo nome definido no `urls.py` |
+| `{{ p.nome }}` | Mostra o nome do produto |
+| `{{ p.preco\|floatformat:2 }}` | O `\|` aplica um **filtro**: mostra com 2 casas (`10,00`) |
+| `{{ o.data_hora\|date:"d/m/Y H:i" }}` | Formata a data (`02/12/2026 15:10`) |
+| `{{ form.as_p }}` | Desenha todos os campos do formulário, com as mensagens de erro |
+
+### 20.2 Apareceu `SyntaxError: invalid syntax` ao digitar `py manage.py ...`
+
+Você está **dentro do Python**, e não no PowerShell. Isso acontece depois de rodar `py manage.py shell` (seção 6.4). Olhe o começo da linha:
+
+| Começo da linha | Onde você está | O que digitar |
+|---|---|---|
+| `(.venv) PS C:\...>` | PowerShell, com o ambiente ativado | `py manage.py runserver`, `py manage.py migrate`, `git ...` |
+| `PS C:\...>` (sem `(.venv)`) | PowerShell sem o ambiente | Primeiro `.\.venv\Scripts\Activate.ps1` |
+| `>>>` | Dentro do Python | Só código Python, como `Produto.objects.count()` |
+
+Para sair do Python, digite `exit()` e aperte `Enter`. Se não funcionar, aperte `Ctrl + Z` e `Enter`.
+
+### 20.3 Apareceu `(InteractiveConsole)` e um texto sobre "VS Code Native REPL"
+
+É **normal**: é a abertura do shell do Django, e o `py manage.py shell` funcionou. A linha "Ctrl click to launch VS Code Native REPL" é só uma sugestão do VS Code; pode ignorar. Logo abaixo aparece o `>>>`, onde você digita os comandos da seção 6.4, um por vez:
+
+```python
+from app.models import Produto, Ocorrencia, Usuario
+Produto.objects.count()
+Produto.objects.filter(status="ativo").count()
+Usuario.objects.get(username="caixa01").password
+Ocorrencia.objects.count()
+exit()
+```
+
+| Comando | Resultado esperado |
+|---|---|
+| `from app.models import ...` | Não mostra nada (é normal) |
+| `Produto.objects.count()` | `20` |
+| `Produto.objects.filter(status="ativo").count()` | `19` |
+| `Usuario.objects.get(username="caixa01").password` | Texto começando com `'pbkdf2_sha256$` (é o hash) |
+| `Ocorrencia.objects.count()` | `13` (ou `0` se rodou o `carregar_kit` sem `--exemplos`) |
+
+### 20.4 Para que serve o arquivo `__init__.py`?
+
+Ele diz ao Python que a pasta é um **pacote**, uma pasta de código que pode ser lida e importada. O arquivo pode ficar **vazio**: o que importa é ele existir.
+
+O Django procura comandos em `app/management/commands/`, e precisa "entrar" em cada pasta do caminho:
+
+```
+app/
+  management/
+    __init__.py      ← "management é um pacote"
+    commands/
+      __init__.py    ← "commands é um pacote"
+      carregar_kit.py
+```
+
+Se faltar um deles, aparece `Unknown command: 'carregar_kit'`.
+
+Os outros (`app/__init__.py`, `config/__init__.py`, `app/migrations/__init__.py`) são criados sozinhos pelo Django. Os únicos que você cria à mão são os dois da pasta `management` (seção 5.3 ou 14.3). Não apague e não escreva nada neles.
