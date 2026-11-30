@@ -26,6 +26,7 @@ Stack: **Python + Django + SQLite + HTML + CSS + JavaScript**.
 15. [README do projeto](#15-readme-do-projeto)
 16. [GitHub do zero](#16-github-do-zero)
 17. [Copiar e colar no VS Code](#17-copiar-e-colar-no-vs-code)
+18. [Pedido de mudança: campo observação](#18-pedido-de-mudança-campo-observação)
 
 ---
 
@@ -74,7 +75,7 @@ Tempo aproximado:
 6. O operador **não pode** abrir o dashboard, nem digitando o endereço (bloqueio no servidor).
 7. Dashboard: **top 5** produtos mais confundidos e **custo total**.
 8. Tem que funcionar no **celular**.
-9. Pedido extra do cliente: campo **observação** (opcional) na ocorrência.
+9. Pedido de mudança do cliente: campo **observação** (opcional) na ocorrência. Ele é feito **por último**, na seção 18.
 
 ---
 
@@ -143,7 +144,6 @@ Pode ser feito **no papel** (foto depois) ou no **Figma** (https://www.figma.com
 | Produto correto      [ 1040 - Mamão papaia        v ]         |
 | Produto lançado      [ 1041 - Mamão formosa       v ]         |
 | Quantidade           [ 3      ]                               |
-| Observação           [ opcional ___________________ ]         |
 |                                                               |
 | Diferença: R$ 12,00                                           |
 | [ Registrar ]                                                 |
@@ -273,7 +273,6 @@ O diagrama ER mostra **as tabelas, os campos e como elas se ligam**.
 | diferenca | decimal (10,2) | calculada pelo sistema |
 | data_hora | data e hora | automática |
 | usuario_id | inteiro | **FK → usuarios** |
-| observacao | texto (200) | opcional |
 
 ### 4.2 Relacionamentos
 
@@ -296,8 +295,7 @@ Por isso a ocorrência tem **duas** chaves estrangeiras para produtos.
 +-------------+          | quantidade             |N        1| preco       |
                          | diferenca              |          | imagem      |
                          | data_hora              |          | status      |
-                         | observacao             |          +-------------+
-                         +------------------------+
+                         +------------------------+          +-------------+
 ```
 
 ### 4.4 Como desenhar
@@ -335,7 +333,6 @@ erDiagram
         decimal diferenca
         datetime data_hora
         int usuario_id FK
-        string observacao
     }
 ```
 ````
@@ -344,7 +341,7 @@ erDiagram
 
 - **usuarios** (<u>id</u>, username, password, perfil)
 - **produtos** (<u>id</u>, codigo, nome, categoria, preco, imagem, status)
-- **ocorrencias** (<u>id</u>, *produto_correto_id*, *produto_errado_id*, quantidade, diferenca, data_hora, *usuario_id*, observacao)
+- **ocorrencias** (<u>id</u>, *produto_correto_id*, *produto_errado_id*, quantidade, diferenca, data_hora, *usuario_id*)
 
 ---
 
@@ -537,7 +534,6 @@ class Ocorrencia(models.Model):
     diferenca = models.DecimalField(max_digits=10, decimal_places=2)
     data_hora = models.DateTimeField(auto_now_add=True)
     usuario = models.ForeignKey(Usuario, on_delete=models.PROTECT)
-    observacao = models.CharField("observação", max_length=200, blank=True)
 
     class Meta:
         db_table = "ocorrencias"
@@ -695,7 +691,7 @@ class ProdutoForm(forms.ModelForm):
 class OcorrenciaForm(forms.ModelForm):
     class Meta:
         model = Ocorrencia
-        fields = ["produto_correto", "produto_errado", "quantidade", "observacao"]
+        fields = ["produto_correto", "produto_errado", "quantidade"]
         localized_fields = ["quantidade"]
 
     def __init__(self, *args, **kwargs):
@@ -1057,7 +1053,7 @@ O atributo `data-rotulo` é usado no celular para mostrar o nome da coluna em ca
 
 <table class="tabela">
   <thead>
-    <tr><th>Data</th><th>Correto</th><th>Lançado</th><th>Qtd.</th><th>Diferença</th><th>Operador</th><th>Observação</th></tr>
+    <tr><th>Data</th><th>Correto</th><th>Lançado</th><th>Qtd.</th><th>Diferença</th><th>Operador</th></tr>
   </thead>
   <tbody>
   {% for o in ocorrencias %}
@@ -1068,10 +1064,9 @@ O atributo `data-rotulo` é usado no celular para mostrar o nome da coluna em ca
       <td data-rotulo="Qtd.">{{ o.quantidade|floatformat:"-3" }}</td>
       <td data-rotulo="Diferença">R$ {{ o.diferenca|floatformat:2 }}</td>
       <td data-rotulo="Operador">{{ o.usuario.username }}</td>
-      <td data-rotulo="Observação">{{ o.observacao|default:"-" }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="7">Nenhuma ocorrência.</td></tr>
+    <tr><td colspan="6">Nenhuma ocorrência.</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -1428,7 +1423,7 @@ Abra **http://127.0.0.1:8000** no navegador. Para parar: `Ctrl + C`.
 | 12 | Inativar um produto | Fica cinza na lista e some da tela de ocorrência |
 | 13 | Entrar com `gestor01` / `gestor01` | Abre o Dashboard |
 | 14 | Dashboard com os 13 exemplos | **R$ 88,01** (real), **R$ 94,01** (módulo), 1º Mamão papaia |
-| 15 | Ocorrências | A mais recente aparece primeiro, com a observação |
+| 15 | Ocorrências | A mais recente aparece primeiro |
 | 16 | `F12` → ícone de celular → largura 390 | Sem rolagem para o lado, menu ☰ funciona |
 
 ### 9.3 Testes automáticos: `app/tests.py`
@@ -1538,11 +1533,11 @@ feat: carga dos dados do kit
 feat: login com perfis operador e gestor
 feat: cadastro, edição e inativação de produtos
 feat: registro de ocorrência com cálculo
-feat: observação opcional na ocorrência
 feat: dashboard com ranking e custo total
 style: layout responsivo
 test: testes automáticos
 docs: README
+feat: observação opcional na ocorrência (pedido do cliente, seção 18)
 ```
 
 Para cada um:
@@ -1594,7 +1589,7 @@ Depois, para enviar novos commits: `git push`.
 | Como a senha é guardada? | Com hash (PBKDF2 do Django). Nunca em texto puro. |
 | Como somou o custo total? | Soma real: perdas e cobranças a mais se compensam. Mostro também a soma em módulo, que é o tamanho total do erro. |
 | Como o ranking é calculado? | No banco, com GROUP BY no produto correto (`values().annotate(Count())`). |
-| O que mudou com o pedido do cliente? | Campo `observacao` no modelo, no formulário e na listagem. |
+| O que mudou com o pedido do cliente? | Campo `observacao` no modelo, uma migração nova, o campo no formulário e a coluna na listagem (seção 18). |
 
 Roteiro de 5 minutos: a dor (45 s) → demonstração com os dois perfis e o celular (2 min 45) → banco e wireframe (1 min) → limites (30 s).
 
@@ -2106,3 +2101,159 @@ Se você instalou extensões de formatação (como Prettier), elas podem "arruma
 ### 17.5 Ordem segura
 
 Siga as seções **na ordem** (5 → 6 → 7 → 8 → 9). O ponto mais importante: **não rode `migrate` antes de colar o `models.py`** (seção 6.1), porque o Django precisa do `Usuario` antes de criar as tabelas. Se isso acontecer, veja a linha `InconsistentMigrationHistory` na seção 11.
+
+---
+
+## 18. Pedido de mudança: campo observação
+
+Faça esta parte **por último**, com o sistema todo pronto e funcionando.
+
+**O pedido do cliente:** "Quero poder escrever uma **observação opcional** em cada ocorrência, e ver essa observação na **listagem**."
+
+São **5 passos**, em 4 arquivos e uma migração. Siga na ordem.
+
+### 18.1 Banco: `app/models.py`
+
+Dentro da classe `Ocorrencia`, logo **abaixo** da linha do `usuario`, acrescente **uma linha**:
+
+```python
+    usuario = models.ForeignKey(Usuario, on_delete=models.PROTECT)
+    observacao = models.CharField("observação", max_length=200, blank=True, default="")
+```
+
+(A primeira linha já existe; só a segunda é nova.)
+
+| Parte | Significado |
+|---|---|
+| `CharField(max_length=200)` | Texto de até 200 caracteres |
+| `"observação"` | Nome que aparece no formulário |
+| `blank=True` | É **opcional**: pode registrar sem preencher |
+| `default=""` | As ocorrências antigas ficam com a observação vazia |
+
+### 18.2 Migração (criar a coluna no banco)
+
+Mudou o `models.py`, tem que migrar:
+
+```powershell
+py manage.py makemigrations app
+py manage.py migrate
+```
+
+Tem que aparecer `+ Add field observacao to ocorrencia` e depois `Applying app.0002_... OK`.
+As ocorrências que já existiam **continuam lá**, com a observação vazia.
+
+### 18.3 Formulário: `app/forms.py`
+
+Na classe `OcorrenciaForm`, acrescente `"observacao"` na lista de campos:
+
+```python
+        fields = ["produto_correto", "produto_errado", "quantidade", "observacao"]
+```
+
+Pronto: o campo já aparece na tela **Nova ocorrência**, porque ela usa `{{ form.as_p }}`.
+
+### 18.4 Listagem: `app/templates/ocorrencias.html`
+
+Três mudanças neste arquivo:
+
+**1)** No cabeçalho da tabela, acrescente a coluna no final:
+
+```html
+    <tr><th>Data</th><th>Correto</th><th>Lançado</th><th>Qtd.</th><th>Diferença</th><th>Operador</th><th>Observação</th></tr>
+```
+
+**2)** Nas linhas, **abaixo** da `<td>` do Operador, acrescente:
+
+```html
+      <td data-rotulo="Operador">{{ o.usuario.username }}</td>
+      <td data-rotulo="Observação">{{ o.observacao|default:"-" }}</td>
+```
+
+(A primeira linha já existe; só a segunda é nova.) O `|default:"-"` mostra um traço quando a observação está vazia. O `data-rotulo` mantém o **responsivo** funcionando no celular.
+
+**3)** Agora a tabela tem 7 colunas. Troque o `colspan` da linha vazia de 6 para **7**:
+
+```html
+    <tr><td colspan="7">Nenhuma ocorrência.</td></tr>
+```
+
+### 18.5 (Opcional) Mostrar também em "Minhas últimas ocorrências": `app/templates/ocorrencia.html`
+
+No cabeçalho:
+
+```html
+  <thead><tr><th>Data</th><th>Correto</th><th>Lançado</th><th>Qtd.</th><th>Diferença</th><th>Observação</th></tr></thead>
+```
+
+Abaixo da `<td>` da Diferença:
+
+```html
+      <td data-rotulo="Diferença">R$ {{ o.diferenca|floatformat:2 }}</td>
+      <td data-rotulo="Observação">{{ o.observacao|default:"-" }}</td>
+```
+
+E o `colspan` da linha vazia de 5 para **6**:
+
+```html
+    <tr><td colspan="6">Nenhuma ocorrência ainda.</td></tr>
+```
+
+### 18.6 Atualizar o diagrama ER
+
+O diagrama tem que bater com o banco. Acrescente `observacao` na tabela **OCORRENCIAS**:
+
+- Na tabela de atributos: `| observacao | texto (200) | opcional |`
+- No desenho: uma linha `| observacao |` abaixo de `data_hora`
+- No Mermaid (`docs/modelo-er.md`): `string observacao` abaixo de `int usuario_id FK`
+- No modelo lógico: `..., *usuario_id*, observacao)`
+
+### 18.7 Teste automático: `app/tests.py`
+
+Dentro da classe `SistemaTest`, no **final**, acrescente:
+
+```python
+    def test_observacao(self):
+        self.entrar("caixa01", "caixa01")
+        self.client.post("/ocorrencias/nova/", {
+            "produto_correto": Produto.objects.get(codigo="1040").pk,
+            "produto_errado": Produto.objects.get(codigo="1041").pk,
+            "quantidade": "3",
+            "observacao": "Cliente avisou no caixa",
+        })
+        self.registrar("1021", "1020", "4")  # sem observação
+        self.assertEqual(Ocorrencia.objects.count(), 2)
+        self.client.post("/sair/")
+        self.entrar("gestor01", "gestor01")
+        resposta = self.client.get("/ocorrencias/")
+        self.assertContains(resposta, "Cliente avisou no caixa")
+```
+
+Rode:
+
+```powershell
+py manage.py test app
+```
+
+Tem que dar **OK** em todos (agora são 6).
+
+### 18.8 Teste manual
+
+| # | Faça isto | Tem que acontecer |
+|---|---|---|
+| 1 | Registrar ocorrência **com** observação | Salva normalmente |
+| 2 | Registrar ocorrência **sem** observação | Salva normalmente (é opcional) |
+| 3 | Gestor abre **Ocorrências** | A observação aparece; onde não tem, aparece `-` |
+| 4 | Abrir a listagem no celular (390 px) | Aparece "Observação" no cartão, sem rolagem para o lado |
+| 5 | Dashboard e produtos | Continuam funcionando como antes |
+
+### 18.9 Commit
+
+```powershell
+git add .
+git commit -m "feat: observação opcional na ocorrência (pedido do cliente)"
+git push
+```
+
+### 18.10 Como explicar no pitch
+
+"O cliente pediu uma observação opcional. Acrescentei o campo `observacao` no modelo com `blank=True` para ser opcional, criei a migração, coloquei o campo no formulário e a coluna na listagem. Testei com e sem observação, e o resto do sistema continuou funcionando."
